@@ -1,54 +1,173 @@
-# AutoVerse — Smart Car Showroom & Rental Platform
+# 🚗 AutoVerse — Smart Car Showroom & Rental Platform
 
-A real-world inspired dark automotive showroom built with React + Vite, React Router, Axios and JSON Server.
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React Router](https://img.shields.io/badge/React_Router-v7-CA4245?logo=reactrouter&logoColor=white)](https://reactrouter.com/)
+[![Axios](https://img.shields.io/badge/Axios-1.x-5A29E4?logo=axios&logoColor=white)](https://axios-http.com/)
+[![JSON Server](https://img.shields.io/badge/JSON_Server-1.0-000000?logo=json&logoColor=white)](https://github.com/typicode/json-server)
+[![Deployment](https://img.shields.io/badge/Backend-Render-46E3B7?logo=render&logoColor=black)](https://autoverse-realworld-dark-1-2.onrender.com)
 
-## Included
-- Full-screen dark automotive hero with local hero image
-- Interactive budget zones: ₹4–6L, ₹6–9L, ₹9–13L, ₹13–20L+
-- Explore page with 47 cars
-- 15+ SUV choices and everyday/basic cars
-- Jaguar collection including F-Type, XE, XF, F-Pace, E-Pace and I-Pace
-- Search, brand, body-style, fuel, transmission and budget filters
-- Purchase-price and rental-price sorting
-- My Dream Garage wishlist
-- Add/Edit/Delete car CRUD
-- Rental for a few days or multiple months
-- Automatic rental total calculation
-- My Rentals booking history
-- Login and Signup using JSON Server
-- Responsive mobile navigation
+> A modern, real-world inspired automotive showroom and on-demand car rental platform built with **React**, **Vite**, **React Router**, **Axios**, and **JSON Server**, featuring a 47-car catalog, dynamic multi-filtering, interactive budget zones, a personalized wishlist ("My Dream Garage"), automated rental cost calculation, and full CRUD operations.
 
-## Run
+---
 
+## 🌟 Key Highlights
+
+- 🏎️ **47-Car Multi-Segment Catalog:** Across Sedan, SUV, Luxury, Sports, Electric, and Hatchback categories, including an exclusive Jaguar collection (F-Type, XE, XF, F-Pace, E-Pace, I-Pace).
+- 🔍 **Interactive Multi-Filter Engine:** Instant search by name/model with multi-parameter filtering (brand, body style, fuel type, transmission) and price sorting (low-to-high, high-to-low).
+- 💰 **Interactive Budget Zones:** Quick filtering by price brackets:
+  - ₹4–6 Lakhs
+  - ₹6–9 Lakhs
+  - ₹9–13 Lakhs
+  - ₹13–20+ Lakhs
+- ⭐ **"My Dream Garage" (Wishlist):** Save favorite cars to a dedicated garage view with optimistic UI updates and backend synchronization.
+- ⏱️ **Dynamic Rental Duration & Price Calculator:** Real-time automatic rental price calculation supporting daily, weekly, or multi-month durations with itemized cost breakdowns.
+- 🛠️ **Full CRUD Vehicle Management:** Add, view, edit, and delete vehicle listings with pre-populated form controls.
+- 🔐 **Authentication & Session Persistence:** User login and signup backed by REST API and route protection for private areas (wishlist, rentals, listing management).
+- 🌐 **Production Deployment:** Frontend deployed on **Vercel** and REST API hosted on **Render**.
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+```mermaid
+flowchart TD
+    subgraph Client["Frontend Client (Vercel)"]
+        UI["React 19 + Vite SPA"]
+        Router["React Router v7"]
+        ProtectedRoute["Route Guards (ProtectedRoute.jsx)"]
+        Components["Components (Navbar, CarCard, SearchFilter)"]
+        Pages["Pages (Home, Cars, CarDetails, Wishlist, MyRentals, CarForm)"]
+        AxiosClient["Axios API Client (src/services/api.js)"]
+    end
+
+    subgraph Backend["Backend REST API (Render)"]
+        API["JSON Server Engine (:3000 / $PORT)"]
+        DB[("db.json Data Store")]
+    end
+
+    UI --> Router
+    Router --> ProtectedRoute
+    ProtectedRoute --> Pages
+    Pages --> Components
+    Pages --> AxiosClient
+    AxiosClient -- "HTTPS REST (GET, POST, PUT, PATCH, DELETE)" --> API
+    API <--> DB
+```
+
+---
+
+## 📁 Project Directory Structure
+
+```
+AutoVerse_Save_Login_Logout_Updated/
+├── public/                 # Static public assets
+├── src/
+│   ├── assets/             # Brand logos, hero images, and graphics
+│   ├── components/         # Reusable presentation components
+│   │   ├── CarCard.jsx     # Vehicle card with specs, pricing, and actions
+│   │   ├── Navbar.jsx      # Navigation header with active state & user menu
+│   │   └── SearchFilter.jsx# Search input and multi-attribute filter pill bar
+│   ├── pages/              # Routed view containers
+│   │   ├── Home.jsx        # Landing page with hero banner & budget tiers
+│   │   ├── Cars.jsx        # Complete 47-car showroom listing with filters
+│   │   ├── CarDetails.jsx  # Detailed specifications & rental booking engine
+│   │   ├── CarForm.jsx     # Reusable vehicle create/update form
+│   │   ├── AddCar.jsx      # Admin/user car submission page
+│   │   ├── EditCar.jsx     # Existing vehicle update page
+│   │   ├── Wishlist.jsx    # "My Dream Garage" saved vehicles page
+│   │   ├── MyRentals.jsx   # Booking history and active rental view
+│   │   ├── Login.jsx       # User login page
+│   │   ├── Signup.jsx      # User registration page
+│   │   ├── Logout.jsx      # Session termination handler
+│   │   └── NotFound.jsx    # 404 error page
+│   ├── routes/
+│   │   └── ProtectedRoute.jsx # Authentication route guard
+│   ├── services/
+│   │   └── api.js          # Configured Axios instance with Render backend URL
+│   ├── App.jsx             # Top-level route configuration
+│   ├── index.css           # Global dark theme styles & CSS design system
+│   └── main.jsx            # React root DOM mount
+├── db.json                 # JSON database with 47 cars, users, wishlist & rentals
+├── eslint.config.js        # ESLint code style config
+├── index.html              # HTML5 entry template
+├── package.json            # Node.js dependencies & execution scripts
+└── vite.config.js          # Vite build & plugin configurations
+```
+
+---
+
+## 📡 REST API Specification
+
+Backend live URL: `https://autoverse-realworld-dark-1-2.onrender.com`
+
+| Method | Endpoint | Description | Query Parameters / Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/cars` | Retrieve catalog cars | Supports `?brand=`, `?bodyStyle=`, `?_sort=price` |
+| `GET` | `/cars/:id` | Retrieve single car details | — |
+| `POST` | `/cars` | Add a new car listing | Car payload (name, brand, price, specs, etc.) |
+| `PUT` | `/cars/:id` | Update full car listing | Full updated car object |
+| `DELETE` | `/cars/:id` | Delete a car listing | — |
+| `GET` | `/wishlists` | Retrieve all wishlist records | Supports `?userId=<id>` |
+| `POST` | `/wishlists` | Save a vehicle to Dream Garage | `{ userId, carId, carData }` |
+| `DELETE` | `/wishlists/:id` | Remove vehicle from wishlist | — |
+| `GET` | `/rentals` | Retrieve rental bookings | Supports `?userId=<id>` |
+| `POST` | `/rentals` | Book vehicle rental | `{ userId, carId, days, totalCost, bookingDate }` |
+| `POST` | `/users` | User registration | `{ name, email, password }` |
+| `GET` | `/users` | User authentication query | `?email=<email>&password=<password>` |
+
+---
+
+## 🚀 Getting Started Locally
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18.x or later)
+- `npm` or `yarn`
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/bhavanajoseph84392-png/AutoVerse_Save_Login_Logout_Updated.git
+cd AutoVerse_Save_Login_Logout_Updated
+```
+
+### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-Terminal 1:
-
+### 3. Start the Local Backend (JSON Server)
+In a dedicated terminal:
 ```bash
 npm run server
 ```
+*The local mock API will start at `http://localhost:3000`.*
 
-Terminal 2:
-
+### 4. Start the Frontend Development Server
+In a second terminal:
 ```bash
 npm run dev
 ```
+*Open [http://localhost:5173](http://localhost:5173) in your browser.*
 
-Open the Vite URL shown in the terminal (normally http://localhost:5173).
+---
 
-## Demo account
+## 🔑 Demo Credentials
 
-Email: demo@autoverse.com
-Password: demo123
+To test the authenticated user experience without creating a new account:
+- **Email:** `demo@autoverse.com`
+- **Password:** `demo123`
 
-## JSON Server
+---
 
-API: http://localhost:3000
+## 🌐 Production Deployment
 
-Collections:
-- /users
-- /cars
-- /wishlists
-- /rentals
+- **Frontend (Vercel):** Connect your GitHub repository to Vercel. Set framework preset to `Vite`. Set build command to `npm run build` and output directory to `dist`.
+- **Backend (Render):** Deploy as a Web Service. Set runtime to `Node`. Set start command to `npm run start` (`json-server db.json --host 0.0.0.0 --port $PORT`). Ensure CORS is enabled for requests coming from the Vercel domain.
+
+---
+
+## 👩‍💻 Author
+- **Developer:** Vepada Bhavana
+- **GitHub:** [@bhavanajoseph84392-png](https://github.com/bhavanajoseph84392-png)
+- **LinkedIn:** [Bhavana Vepada](https://www.linkedin.com)
+- **Email:** bhavanajoseph84392@gmail.com
