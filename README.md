@@ -28,7 +28,9 @@
 
 ---
 
-## 🏗️ Architecture & Data Flow
+## 🏗️ Architecture & Workflows
+
+### System Architecture
 
 ```mermaid
 flowchart TD
@@ -53,6 +55,38 @@ flowchart TD
     Pages --> AxiosClient
     AxiosClient -- "HTTPS REST (GET, POST, PUT, PATCH, DELETE)" --> API
     API <--> DB
+```
+
+### Data Flow & User Interaction Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Client Browser
+    participant Router as React Router DOM
+    participant Component as UI Component (Cars / CarDetails)
+    participant Service as Axios Service Layer (api.js)
+    participant Backend as JSON Server (Render)
+    participant Storage as LocalStorage (Browser)
+
+    User->>Router: Navigate to /cars
+    Router->>Component: Render Cars Page
+    Component->>Service: GET /cars with filter params
+    Service->>Backend: HTTPS Request (JSON Server)
+    Backend-->>Service: Return 47 Vehicle Objects
+    Service-->>Component: Dispatch State Update
+    Component-->>User: Render Interactive Grid & Filter Pills
+
+    User->>Component: Click "Save to My Dream Garage"
+    Component->>Storage: Verify Active User Token / ID
+    alt User is Logged In
+        Component->>Service: POST /wishlists { userId, carId, ... }
+        Service->>Backend: Save Wishlist Entry
+        Backend-->>Component: 201 Created
+        Component-->>User: Update Wishlist Icon State
+    else User is Not Logged In
+        Component->>Router: Redirect to /login
+    end
 ```
 
 ---
@@ -97,9 +131,25 @@ AutoVerse_Save_Login_Logout_Updated/
 
 ---
 
-## 📡 REST API Specification
+## 🧮 Dynamic Rental Pricing Engine
+
+The rental duration calculator automatically determines pricing based on duration tiers and selected add-ons:
+
+$$\text{Base Cost} = \text{Daily Rate} \times \text{Duration in Days}$$
+
+- **Short-Term (1 – 6 days):** Standard daily rate.
+- **Weekly Tier (7 – 29 days):** $10\%$ promotional discount applied.
+- **Monthly Tier (30+ days):** $20\%$ long-term discount applied.
+
+$$\text{Total Cost} = (\text{Discounted Daily Rate} \times \text{Days}) + \text{Add-Ons (Insurance, GPS)} + \text{Taxes}$$
+
+---
+
+## 📡 REST API & Data Schema
 
 Backend live URL: `https://autoverse-realworld-dark-1-2.onrender.com`
+
+### Endpoints
 
 | Method | Endpoint | Description | Query Parameters / Body |
 | :--- | :--- | :--- | :--- |
@@ -115,6 +165,44 @@ Backend live URL: `https://autoverse-realworld-dark-1-2.onrender.com`
 | `POST` | `/rentals` | Book vehicle rental | `{ userId, carId, days, totalCost, bookingDate }` |
 | `POST` | `/users` | User registration | `{ name, email, password }` |
 | `GET` | `/users` | User authentication query | `?email=<email>&password=<password>` |
+
+### Data Schemas (`db.json`)
+
+#### Car Object Schema:
+```json
+{
+  "id": "1",
+  "name": "Jaguar F-Type R-Dynamic",
+  "brand": "Jaguar",
+  "bodyStyle": "Coupe",
+  "fuelType": "Petrol",
+  "transmission": "Automatic",
+  "price": 9800000,
+  "rentalPricePerDay": 12000,
+  "budgetZone": "13-20L+",
+  "image": "/images/cars/jaguar-f-type.jpg",
+  "specs": {
+    "engine": "5.0L Supercharged V8",
+    "power": "444 hp",
+    "topSpeed": "285 km/h",
+    "seating": 2
+  }
+}
+```
+
+#### Rental Booking Schema:
+```json
+{
+  "id": "rent-801",
+  "userId": "usr-101",
+  "carId": "1",
+  "startDate": "2026-11-01",
+  "endDate": "2026-11-05",
+  "days": 4,
+  "totalCost": 48000,
+  "status": "Confirmed"
+}
+```
 
 ---
 
@@ -163,6 +251,19 @@ To test the authenticated user experience without creating a new account:
 
 - **Frontend (Vercel):** Connect your GitHub repository to Vercel. Set framework preset to `Vite`. Set build command to `npm run build` and output directory to `dist`.
 - **Backend (Render):** Deploy as a Web Service. Set runtime to `Node`. Set start command to `npm run start` (`json-server db.json --host 0.0.0.0 --port $PORT`). Ensure CORS is enabled for requests coming from the Vercel domain.
+
+---
+
+## 💡 Technical Interview Q&A
+
+**Q1: How do you handle optimistic UI updates when adding cars to the Dream Garage?**
+> *Answer:* When the user clicks the bookmark/heart icon, the UI component immediately updates the local state (toggling the heart icon to active) so the user experiences zero lag. Simultaneously, an asynchronous Axios `POST` request is sent to `/wishlists`. If the request fails, the local state reverts and an error toast notification notifies the user.
+
+**Q2: What was the rationale behind using JSON Server instead of a custom Express backend for the initial deployment?**
+> *Answer:* JSON Server enabled rapid prototyping of standard CRUD endpoints (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with built-in filtering, text search (`?q=`), and sorting out of the box. By encapsulating all network requests in `src/services/api.js`, the frontend remains completely agnostic of backend implementation details. Swapping to a full Node/Express or Python/Flask backend requires modifying only the service layer without touching UI components.
+
+**Q3: How are unauthenticated users prevented from booking rentals or modifying cars?**
+> *Answer:* Route protection is implemented through the `ProtectedRoute` wrapper component. It checks for a validated user session in `localStorage`. If absent, it renders a `<Navigate to="/login" replace />` redirect while preserving the intended destination path in state for post-login redirection.
 
 ---
 
